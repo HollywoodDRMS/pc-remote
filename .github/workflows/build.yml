@@ -1,0 +1,182 @@
+name: Build
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  FFMPEG_VERSION: "9.1"
+  FFMPEG_SHA256: b9bbbb3acece000cbeec994f856649354e52c773807841e78908374b24d658fd
+
+jobs:
+  core:
+    name: Tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with: { go-version: "1.27.x", cache-dependency-path: host/go.sum }
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+      - name: Pin the libraries (first build only)
+        working-directory: host
+        run: |
+          if [ ! -f go.sum ]; then
+            go get tailscale.com@v1.106.7 fyne.io/systray@v1.12.2 github.com/jchv/go-webview2@56598839c808 github.com/skip2/go-qrcode@da1b6568686e
+            go mod tidy
+          fi
+      - uses: actions/upload-artifact@v4
+        with:
+          name: gomod
+          path: |
+            host/go.mod
+            host/go.sum
+      - name: Test the tunnel and the PC side
+        working-directory: host
+        run: go vet ./core ./phone ./app ./tunnel ./cmd/demo && go test -race -timeout 8m ./core ./tunnel
+
+  windows:
+    name: Windows app
+    needs: core
+    runs-on: windows-latest
+    defaults: { run: { shell: bash } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with: { go-version: "1.27.x", cache-dependency-path: host/go.sum }
+      - uses: actions/download-artifact@v4
+        with: { name: gomod, path: host }
+      - name: Get ffmpeg and check it's the right one
+        run: |
+          curl -sSfL -o ff.zip "https://github.com/GyanD/codexffmpeg/releases/download/$FFMPEG_VERSION/ffmpeg-$FFMPEG_VERSION-essentials_build.zip"
+          echo "$FFMPEG_SHA256  ff.zip" | sha256sum -c -
+          mkdir -p "dist/PC Remote" && unzip -q ff.zip -d ff
+          cp ff/*/bin/ffmpeg.exe "dist/PC Remote/"
+          cp ff/*/LICENSE "dist/PC Remote/ffmpeg licence.txt"
+          cp tools/READ-ME-FIRST.txt "dist/PC Remote/Read me first.txt"
+      - name: Build
+        working-directory: host
+        run: |
+          go run github.com/tc-hib/go-winres@v0.3.3 make --arch amd64
+          go vet . ./win ./app ./core
+          go build -trimpath -ldflags "-s -w -H windowsgui" -o "../dist/PC Remote/PC Remote.exe" .
+          go build -o ../wincheck.exe ./cmd/wincheck
+          ls -la "../dist/PC Remote"
+      - name: Pack
+        shell: pwsh
+        run: Compress-Archive -Path "dist/PC Remote" -DestinationPath PC-Remote-Windows.zip
+      - uses: actions/upload-artifact@v4
+        with: { name: windows, path: PC-Remote-Windows.zip }
+      - name: Use the real mouse, keyboard and screen
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force shots | Out-Null
+          Set-Content -Path typed.txt -Value "" -NoNewline -Encoding utf8
+          Start-Process notepad.exe -ArgumentList "$pwd\typed.txt" -WindowStyle Maximized
+          Start-Sleep 5
+          & ./wincheck.exe "$pwd\dist\PC Remote\ffmpeg.exe" "$pwd\typed.txt" 2>&1 | Tee-Object shots/wincheck.txt
+          $code = $LASTEXITCODE
+          if (Test-Path screen.h264) { & "dist/PC Remote/ffmpeg.exe" -v error -y -f h264 -i screen.h264 -vf "select=gte(n\,40)" -frames:v 1 shots/win-what-the-phone-gets.png }
+          Stop-Process -Name notepad -Force -ErrorAction SilentlyContinue
+          exit $code
+      - name: Open the app and take its picture
+        if: always()
+        shell: pwsh
+        run: |
+          $p = Start-Process "dist\PC Remote\PC Remote.exe" -PassThru
+          Start-Sleep 25
+          Add-Type -AssemblyName System.Windows.Forms, System.Drawing
+          $b = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds
+          $i = New-Object System.Drawing.Bitmap $b.Width, $b.Height
+          [System.Drawing.Graphics]::FromImage($i).CopyFromScreen($b.Location, [System.Drawing.Point]::Empty, $b.Size)
+          $i.Save("$pwd\shots\win-app.png")
+          "still running: $(-not $p.HasExited)" | Tee-Object shots/win-app.txt
+          Get-Content "$env:LOCALAPPDATA\PC Remote\log.txt" | Tee-Object -Append shots/win-app.txt
+          if ($p.HasExited) { exit 1 }
+          Stop-Process -Id $p.Id -Force
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: shots-windows, path: shots }
+
+  iphone:
+    name: iPhone app
+    needs: core
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with: { go-version: "1.27.x", cache-dependency-path: host/go.sum }
+      - uses: actions/download-artifact@v4
+        with: { name: gomod, path: host }
+      - run: brew install xcodegen
+      - name: Pack the tunnel for the iPhone and the virtual iPhone
+        working-directory: host
+        run: |
+          build() { # folder, sdk, target
+            root=$(xcrun --sdk $2 --show-sdk-path)
+            mkdir -p ../ios/Link/$1
+            CGO_ENABLED=1 GOOS=ios GOARCH=arm64 CC="$(xcrun --sdk $2 -f clang)" \
+              CGO_CFLAGS="-isysroot $root -target $3" CGO_LDFLAGS="-isysroot $root -target $3" \
+              go build -buildmode=c-archive -trimpath -ldflags "-s -w" -o ../ios/Link/$1/liblink.a ./cmd/link
+          }
+          build device iphoneos arm64-apple-ios17.0
+          build simulator iphonesimulator arm64-apple-ios17.0-simulator
+          ls -la ../ios/Link/*
+      - name: Build the app (unsigned)
+        working-directory: ios
+        run: |
+          set -o pipefail
+          xcodegen generate
+          xcodebuild -project PCRemote.xcodeproj -target PCRemote -configuration Release -sdk iphoneos \
+            SYMROOT="$PWD/build" CURRENT_PROJECT_VERSION=${{ github.run_number }} \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" build 2>&1 | tee build.log | grep -E "error|warning: .*(deprecat|unre)|BUILD|ld:|Undefined" | head -n 60
+          test -d build/Release-iphoneos/PCRemote.app
+          mkdir Payload && cp -R build/Release-iphoneos/PCRemote.app Payload/
+          zip -qr ../PCRemote.ipa Payload && ls -la ../PCRemote.ipa
+      - uses: actions/upload-artifact@v4
+        with: { name: ipa, path: PCRemote.ipa }
+      - name: Use it on a virtual iPhone with a demo PC
+        run: |
+          brew install ffmpeg >/dev/null
+          (cd host && go build -o /tmp/demopc ./cmd/demo)
+          mkdir -p /tmp/demo/share/Projects /tmp/shots
+          printf 'Copied from the demo PC.\n' > /tmp/demo/share/notes.txt
+          cp tools/demo-screen.png /tmp/demo/share/
+          /tmp/demopc -picture tools/demo-screen.png -dir /tmp/demo -share /tmp/demo/share > /tmp/demo/log.txt 2>&1 &
+          sleep 2
+          udid=$(xcrun simctl list devices available | grep -E "iPhone 1[6-9] Pro \(" | head -1 | grep -oE "[0-9A-F-]{36}")
+          defaults write com.apple.iphonesimulator ConnectHardwareKeyboard -bool false
+          xcrun simctl boot "$udid" && xcrun simctl bootstatus "$udid" -b >/dev/null
+          cd ios
+          set -o pipefail
+          ok=0
+          xcodebuild test -project PCRemote.xcodeproj -scheme PCRemote -destination "id=$udid" -derivedDataPath build-sim \
+            2>&1 | tee test.log | grep -E "error|Test (Case|Suite)|TEST|ld:|Undefined" | head -n 60 || ok=1
+          cp /tmp/demo/log.txt /tmp/shots/demo-log.txt
+          tail -n 150 test.log > /tmp/shots/test-log.txt
+          exit $ok
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: shots-iphone, path: /tmp/shots }
+
+  release:
+    name: Put both on the Releases page
+    needs: [windows, iphone]
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions: { contents: write }
+    steps:
+      - uses: actions/download-artifact@v4
+        with: { pattern: "{windows,ipa}", merge-multiple: true }
+      - env: { GH_TOKEN: "${{ github.token }}", GH_REPO: "${{ github.repository }}" }
+        run: |
+          gh release delete latest --yes --cleanup-tag || true
+          gh release create latest PCRemote.ipa PC-Remote-Windows.zip --target "$GITHUB_SHA" --title "PC Remote build ${{ github.run_number }}" \
+            --notes "**PC:** download PC-Remote-Windows.zip, unzip it, open PC Remote. **iPhone:** install PCRemote.ipa with Sideloadly."

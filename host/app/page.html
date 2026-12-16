@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>PC Remote</title>
+<style>
+:root{
+  --bg:#15171a; --panel:#1e2125; --line:#2d3137; --text:#eceae4; --soft:#a3a5a6;
+  --amber:#f0a43c; --on-amber:#22180a; --live:#62c27f; --bad:#ec7a6c;
+  --s1:4px; --s2:8px; --s3:12px; --s4:16px; --s5:24px; --s6:32px; --r:8px;
+}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--text);font:14px/1.45 "Segoe UI Variable Text","Segoe UI",system-ui,sans-serif;
+  user-select:none;cursor:default;display:flex;flex-direction:column}
+header{display:flex;align-items:center;gap:var(--s3);padding:var(--s4) var(--s5);border-bottom:1px solid var(--line)}
+header h1{font-size:15px;font-weight:600;margin:0}
+header p{margin:0;color:var(--soft);font-size:13px}
+.lamp{width:10px;height:10px;border-radius:50%;background:var(--soft);flex:none}
+.lamp.wait{background:var(--amber)} .lamp.live{background:var(--live)} .lamp.bad{background:var(--bad)}
+main{flex:1;overflow-y:auto;padding:var(--s5)}
+h2{font-size:20px;line-height:1.25;font-weight:600;margin:0 0 var(--s2);text-wrap:balance}
+h3{font-size:13px;font-weight:600;margin:0 0 var(--s2)}
+p{margin:0 0 var(--s4);max-width:56ch}
+.soft{color:var(--soft)}
+button{font:inherit;color:var(--text);background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:7px 14px;cursor:pointer}
+button:hover{border-color:#4a5059}
+button.main{background:var(--amber);border-color:var(--amber);color:var(--on-amber);font-weight:600}
+button.main:hover{background:#f7b558;border-color:#f7b558}
+button.plain{background:none;border-color:transparent;color:var(--soft);padding:7px 8px}
+button.plain:hover{color:var(--text)}
+:focus-visible{outline:2px solid var(--amber);outline-offset:2px}
+section+section{margin-top:var(--s6)}
+.pair{display:grid;grid-template-columns:212px 1fr;gap:var(--s5);align-items:start}
+.pair img{width:212px;height:212px;border-radius:var(--r);background:#fff;display:block;image-rendering:pixelated}
+ol{margin:0 0 var(--s4);padding-left:20px} li{margin-bottom:var(--s2)}
+.typed{font-size:13px;color:var(--soft);margin:0}
+.typed b{color:var(--text);font-weight:600;font-variant-numeric:tabular-nums;letter-spacing:.04em;user-select:text}
+.rows{border:1px solid var(--line);border-radius:var(--r);background:var(--panel)}
+.row{display:flex;align-items:center;gap:var(--s3);padding:var(--s3) var(--s4);min-height:56px}
+.row+.row{border-top:1px solid var(--line)}
+.row>div{flex:1;min-width:0}
+.row b{font-weight:600;display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.row span{color:var(--soft);font-size:13px}
+.row label{flex:1;cursor:pointer}
+input[type=checkbox]{appearance:none;width:38px;height:22px;border-radius:11px;background:#3a3f46;position:relative;margin:0;cursor:pointer;flex:none}
+input[type=checkbox]::after{content:"";position:absolute;width:16px;height:16px;border-radius:50%;background:var(--text);left:3px;top:3px;transition:left .12s}
+input[type=checkbox]:checked{background:var(--amber)}
+input[type=checkbox]:checked::after{left:19px;background:var(--on-amber)}
+.head{display:flex;align-items:center;justify-content:space-between;margin-bottom:var(--s2)} .head h3{margin:0}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header><i class="lamp" id="lamp"></i><div><h1 id="pc"></h1><p id="status" role="status"></p></div></header>
+<main id="main"></main>
+<script>
+const $=id=>document.getElementById(id), esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let last='', asking='';
+function ago(t){const d=Math.max(0,Date.now()/1000-t);
+  if(d<90)return'just now'; if(d<5400)return Math.round(d/60)+' minutes ago'; if(d<129600)return Math.round(d/3600)+' hours ago'; return Math.round(d/86400)+' days ago'}
+function status(s){
+  if(s.watching)return['live',s.watching+' is connected'];
+  const p=s.tunnel.phase;
+  if(p==='on')return s.phones.length?['live','Ready for your phone']:['wait','No phone added yet'];
+  if(p==='signin')return['wait','Not signed in'];
+  if(p==='approve')return['wait','Waiting for approval in Tailscale'];
+  if(p==='problem')return['bad','Not connected'];
+  return['wait','Starting…'];
+}
+function pairing(s){return `<section class="pair"><img alt="QR code for adding a phone" src="${esc(s.pair.qr)}"><div>
+  <h2>Scan this with your phone</h2>
+  <ol><li>Open PC Remote on your iPhone.</li><li>Sign in there with the same account.</li><li>Tap Scan code and point it here.</li></ol>
+  <p class="typed">Can't scan? Type <b>${esc(s.tunnel.ip)}</b> and code <b>${esc(s.pair.code.slice(0,4)+' '+s.pair.code.slice(4))}</b></p>
+  <p class="typed" style="margin-top:8px">The code works once and runs out in <b id="left"></b></p>
+  <p style="margin:16px 0 0"><button onclick="act('closePair')">Cancel</button></p></div></section>`}
+function phones(s){return `<section><div class="head"><h3>Phones that can control this PC</h3><button onclick="act('openPair')">Add a phone</button></div><div class="rows">`+
+  s.phones.map(p=>`<div class="row"><div><b>${esc(p.name)}</b><span>${s.watchingId===p.id?'Connected now':'Last used '+ago(p.seen)}</span></div>`+
+   (asking===p.id?`<button onclick="act('remove','${esc(p.id)}')">Yes, remove</button><button class="plain" onclick="ask('')">Keep</button>`
+     :(s.watchingId===p.id?`<button onclick="act('kick')">Disconnect</button>`:'')+`<button class="plain" onclick="ask('${esc(p.id)}')">Remove</button>`)+`</div>`).join('')+`</div></section>`}
+function settings(s){const row=(k,t,d)=>`<div class="row"><label for="${k}"><b>${t}</b><span>${d}</span></label><input type="checkbox" id="${k}" ${s[k]?'checked':''} onchange="act('set','${k}',this.checked)"></div>`;
+  return `<section><h3>Settings</h3><div class="rows">`+row('keepAwake','Keep this PC awake','Your phone can’t reach it while it sleeps')+
+  row('autoStart','Start with Windows','Opens quietly by the clock after you sign in to Windows')+
+  `<div class="row"><div><b>Files from your phone</b><span>Saved in Downloads, in the PC Remote folder</span></div><button onclick="act('folder')">Open folder</button></div>`+
+  (s.tunnel.account?`<div class="row"><div><b>${esc(s.tunnel.account)}</b><span>Tailscale account. Your phone has to use the same one.</span></div>`+
+   (asking==='out'?`<button onclick="act('signOut')">Yes, sign out</button><button class="plain" onclick="ask('')">Stay</button>`:`<button class="plain" onclick="ask('out')">Sign out</button>`)+`</div>`:'')+`</div></section>`}
+function body(s){
+  const p=s.tunnel.phase;
+  if(s.problem)return `<h2>PC Remote can’t start</h2><p>${esc(s.problem)}</p>`;
+  if(p==='signin')return `<section><h2>Sign in to make your private link</h2><p>PC Remote uses Tailscale, a free service that connects your own devices to each other and nobody else’s. Use any Google, GitHub, Apple or Microsoft account.</p><p><button class="main" onclick="act('signIn')">Sign in with your browser</button></p><p class="soft">You’ll sign in with the same account on your phone.</p></section>`+settings(s);
+  if(p==='approve')return `<h2>Approve this PC</h2><p>Your Tailscale network asks for new devices to be approved. Open the Tailscale admin page and approve this PC.</p>`;
+  if(p==='problem')return `<h2>No connection to your private link</h2><p>${esc(s.tunnel.problem)}</p><p class="soft">Check that this PC is online. PC Remote keeps trying by itself.</p>`+(s.phones.length?phones(s):'')+settings(s);
+  if(p!=='on')return `<h2>Connecting…</h2><p class="soft">This takes a few seconds.</p>`;
+  if(s.pair)return pairing(s)+(s.phones.length?phones(s):'');
+  if(!s.phones.length)return `<section><h2>Add your iPhone</h2><p>You’ll scan a code once. After that, only that phone can see and control this PC.</p><p><button class="main" onclick="act('openPair')">Add a phone</button></p></section>`+settings(s);
+  return phones(s)+settings(s);
+}
+let cur=null;
+function draw(s){
+  cur=s; const [l,t]=status(s); $('lamp').className='lamp '+l; $('pc').textContent=s.pc; $('status').textContent=t;
+  const key=JSON.stringify([s,asking,Math.floor(Date.now()/60000)]);
+  if(key!==last){const f=document.activeElement&&document.activeElement.id; last=key; $('main').innerHTML=body(s); if(f&&$(f))$(f).focus()}
+  const e=$('left'); if(e&&s.pair){const n=Math.max(0,Math.round(s.pair.until-Date.now()/1000)); e.textContent=Math.floor(n/60)+':'+String(n%60).padStart(2,'0')}
+}
+function ask(w){asking=w; draw(cur)}
+async function act(name,...a){asking=''; await pcAct(name,JSON.stringify(a)); tick()}
+async function tick(){try{draw(JSON.parse(await pcState()))}catch(e){}}
+tick(); setInterval(tick,1000);
+</script>
+</body>
+</html>

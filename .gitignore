@@ -1,0 +1,8 @@
+ios/*.xcodeproj
+ios/Link/device
+ios/Link/simulator
+ios/build*
+*.ipa
+*.zip
+*.syso
+.DS_Store

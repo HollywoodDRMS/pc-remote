@@ -1,0 +1,19 @@
+PC REMOTE
+
+1. Keep every file in this folder together, then open "PC Remote".
+   If Windows says it protected your PC, that's because the app isn't
+   signed by a paid developer account. Click More info, then Run anyway.
+
+2. Click "Sign in with your browser" and make or use a free Tailscale account.
+
+3. Click "Add a phone" and scan the code with PC Remote on your iPhone.
+
+Closing the window leaves it running by the clock. To stop it completely,
+right-click its icon there and choose Quit.
+
+PC Remote can't click admin pop-ups (the "Do you want to allow this app"
+kind) or type your Windows password on the lock screen. Windows blocks that.
+
+This folder includes ffmpeg (https://ffmpeg.org), used to record the screen.
+It is free software under the GPL v3. See "ffmpeg licence.txt".
+Source code: https://github.com/FFmpeg/FFmpeg
