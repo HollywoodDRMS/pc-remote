@@ -88,7 +88,7 @@ final class VideoPlayer: @unchecked Sendable {
 
     /// The picture on screen right now, kept for the home screen.
     func snapshot() -> UIImage? {
-        guard #available(iOS 17.4, *), let px = renderer.copyDisplayedPixelBuffer() else { return nil }
+        guard #available(iOS 17.4, *), let px = renderer.displayedPixelBuffer() else { return nil }
         let im = CIImage(cvPixelBuffer: px)
         let k = min(1, 1000 / max(im.extent.width, 1))
         let small = im.transformed(by: CGAffineTransform(scaleX: k, y: k))
