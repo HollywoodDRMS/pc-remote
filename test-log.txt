@@ -1,0 +1,150 @@
+    t =    68.79s         Find the "pad-stick" Other
+    t =    69.07s         Find the "pad-stick" Other
+    t =    69.29s         Find the "pad-stick" Other
+    t =    69.46s         Find the "pad-stick" Other
+    t =    69.61s         Find the "pad-stick" Other
+    t =    70.36s     Wait for com.hollywooddrms.pcremote to idle
+    t =    70.37s Waiting 10.0s for "pad-Jump" Any to exist
+    t =    71.41s     Checking `Expect predicate `existsNoRetry == 1` for object "pad-Jump" Any`
+    t =    71.41s         Checking existence of `"pad-Jump" Any`
+    t =    71.57s Tap "pad-Jump" Any[0.50, 0.50]
+    t =    71.57s     Wait for com.hollywooddrms.pcremote to idle
+    t =    71.57s     Find the "pad-Jump" Any
+    t =    71.74s     Check for interrupting elements affecting "pad-Jump" Button
+    t =    71.85s     Synthesize event
+    t =    71.85s         Find the "pad-Jump" Button
+    t =    71.96s         Find the "pad-Jump" Button
+    t =    72.15s         Find the "pad-Jump" Button
+    t =    72.53s     Wait for com.hollywooddrms.pcremote to idle
+    t =    72.53s Waiting 10.0s for "Keyboard" Button to exist
+    t =    73.58s     Checking `Expect predicate `existsNoRetry == 1` for object "Keyboard" Button`
+    t =    73.58s         Checking existence of `"Keyboard" Button`
+    t =    73.62s Tap "Keyboard" Button[0.50, 0.50]
+    t =    73.62s     Wait for com.hollywooddrms.pcremote to idle
+    t =    73.62s     Find the "Keyboard" Button
+    t =    73.64s     Check for interrupting elements affecting "Keyboard" Button
+    t =    73.67s     Synthesize event
+    t =    73.67s         Find the "Keyboard" Button
+    t =    73.72s         Find the "Keyboard" Button
+    t =    73.75s         Find the "Keyboard" Button
+    t =    74.10s     Wait for com.hollywooddrms.pcremote to idle
+    t =    76.51s Waiting 10.0s for "hideKeyboard" Button to exist
+    t =    77.53s     Checking `Expect predicate `existsNoRetry == 1` for object "hideKeyboard" Button`
+    t =    77.53s         Checking existence of `"hideKeyboard" Button`
+    t =    77.59s Tap "hideKeyboard" Button[0.50, 0.50]
+    t =    77.59s     Wait for com.hollywooddrms.pcremote to idle
+    t =    77.60s     Find the "hideKeyboard" Button
+    t =    77.67s     Check for interrupting elements affecting "hideKeyboard" Button
+    t =    77.73s     Synthesize event
+    t =    77.73s         Find the "hideKeyboard" Button
+    t =    77.80s         Find the "hideKeyboard" Button
+    t =    77.86s         Find the "hideKeyboard" Button
+    t =    78.22s     Wait for com.hollywooddrms.pcremote to idle
+    t =    78.56s Waiting 10.0s for "hideKeyboard" Button to not exist
+    t =    79.63s     Checking `Expect predicate `existsNoRetry == 0` for object "hideKeyboard" Button`
+    t =    79.63s         Checking existence of `"hideKeyboard" Button`
+    t =    79.66s Waiting 10.0s for "Disconnect" Button to exist
+    t =    80.69s     Checking `Expect predicate `existsNoRetry == 1` for object "Disconnect" Button`
+    t =    80.69s         Checking existence of `"Disconnect" Button`
+    t =    80.76s Tap "Disconnect" Button[0.50, 0.50]
+    t =    80.76s     Wait for com.hollywooddrms.pcremote to idle
+    t =    80.76s     Find the "Disconnect" Button
+    t =    80.83s     Check for interrupting elements affecting "Disconnect" Button
+    t =    80.86s     Synthesize event
+    t =    80.86s         Find the "Disconnect" Button
+    t =    80.90s         Find the "Disconnect" Button
+    t =    80.93s         Find the "Disconnect" Button
+    t =    81.25s     Wait for com.hollywooddrms.pcremote to idle
+    t =    82.03s Setting device orientation to Portrait
+    t =    82.03s     Device orientation changed to Portrait
+    t =    82.05s     Wait for com.hollywooddrms.pcremote to idle
+    t =    82.55s Waiting 5.0s for "Files" Button to exist
+    t =    82.64s     Interface orientation changed to Portrait
+    t =    83.56s     Checking `Expect predicate `existsNoRetry == 1` for object "Files" Button`
+    t =    83.56s         Checking existence of `"Files" Button`
+    t =    85.47s Waiting 10.0s for "Files" Button to exist
+    t =    86.50s     Checking `Expect predicate `existsNoRetry == 1` for object "Files" Button`
+    t =    86.50s         Checking existence of `"Files" Button`
+    t =    86.51s Tap "Files" Button[0.50, 0.50]
+    t =    86.51s     Wait for com.hollywooddrms.pcremote to idle
+    t =    86.51s     Find the "Files" Button
+    t =    86.53s     Check for interrupting elements affecting "Files" Button
+    t =    86.55s     Synthesize event
+    t =    86.55s         Find the "Files" Button
+    t =    86.63s         Find the "Files" Button
+    t =    86.65s         Find the "Files" Button
+    t =    86.96s     Wait for com.hollywooddrms.pcremote to idle
+    t =    87.17s Waiting 10.0s for "notes.txt" StaticText to exist
+    t =    88.22s     Checking `Expect predicate `existsNoRetry == 1` for object "notes.txt" StaticText`
+    t =    88.22s         Checking existence of `"notes.txt" StaticText`
+    t =    89.22s Waiting 10.0s for "notes.txt" StaticText to exist
+    t =    90.24s     Checking `Expect predicate `existsNoRetry == 1` for object "notes.txt" StaticText`
+    t =    90.24s         Checking existence of `"notes.txt" StaticText`
+    t =    90.30s Tap "notes.txt" StaticText[0.50, 0.50]
+    t =    90.30s     Wait for com.hollywooddrms.pcremote to idle
+    t =    90.31s     Find the "notes.txt" StaticText
+    t =    90.35s     Check for interrupting elements affecting "notes.txt" StaticText
+    t =    90.43s     Synthesize event
+    t =    90.43s         Find the "notes.txt" StaticText
+    t =    90.51s         Find the "notes.txt" StaticText
+    t =    90.57s         Find the "notes.txt" StaticText
+    t =    90.92s     Wait for com.hollywooddrms.pcremote to idle
+    t =    91.75s Waiting 25.0s for Any (First Match) to exist
+    t =    92.75s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =    92.75s         Checking existence of `Any (First Match)`
+    t =    92.92s         Capturing element debug description
+    t =    93.76s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =    93.76s         Checking existence of `Any (First Match)`
+    t =    93.89s         Capturing element debug description
+    t =    94.79s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =    94.79s         Checking existence of `Any (First Match)`
+    t =    94.95s         Capturing element debug description
+    t =    95.79s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =    95.79s         Checking existence of `Any (First Match)`
+    t =    96.00s         Capturing element debug description
+    t =    96.83s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =    96.83s         Checking existence of `Any (First Match)`
+    t =    97.11s         Capturing element debug description
+    t =    97.75s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =    97.75s         Checking existence of `Any (First Match)`
+    t =    98.71s         Capturing element debug description
+    t =    98.80s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =    98.80s         Checking existence of `Any (First Match)`
+    t =    99.93s Terminate com.hollywooddrms.pcremote:8970
+    t =   101.03s Open com.hollywooddrms.pcremote
+    t =   101.03s     Launch com.hollywooddrms.pcremote
+    t =   101.91s         Setting up automation session
+    t =   103.14s         Wait for com.hollywooddrms.pcremote to idle
+    t =   104.50s Waiting 10.0s for "Files" Button to exist
+    t =   105.54s     Checking `Expect predicate `existsNoRetry == 1` for object "Files" Button`
+    t =   105.55s         Checking existence of `"Files" Button`
+    t =   105.62s Tap "Files" Button[0.50, 0.50]
+    t =   105.62s     Wait for com.hollywooddrms.pcremote to idle
+    t =   105.62s     Find the "Files" Button
+    t =   105.64s     Check for interrupting elements affecting "Files" Button
+    t =   105.67s     Synthesize event
+    t =   105.67s         Find the "Files" Button
+    t =   105.69s         Find the "Files" Button
+    t =   105.71s         Find the "Files" Button
+    t =   106.04s     Wait for com.hollywooddrms.pcremote to idle
+    t =   106.27s Waiting 20.0s for "sent" StaticText to exist
+    t =   107.33s     Checking `Expect predicate `existsNoRetry == 1` for object "sent" StaticText`
+    t =   107.33s         Checking existence of `"sent" StaticText`
+    t =   108.30s Tear Down
+Test Case '-[PCRemoteUITests.RemoteTests testEverything]' passed (108.567 seconds).
+Test Suite 'RemoteTests' passed at 2026-12-17 04:05:57.027.
+	 Executed 1 test, with 0 failures (0 unexpected) in 108.567 (108.568) seconds
+Test Suite 'PCRemoteUITests.xctest' passed at 2026-12-17 04:05:57.028.
+	 Executed 1 test, with 0 failures (0 unexpected) in 108.567 (108.569) seconds
+Test Suite 'All tests' passed at 2026-12-17 04:05:57.029.
+	 Executed 1 test, with 0 failures (0 unexpected) in 108.567 (108.570) seconds
+2026-12-17 04:05:57.690 xcodebuild[7823:26676] [MT] IDETestOperationsObserverDebug: 135.711 elapsed -- Testing started completed.
+2026-12-17 04:05:57.691 xcodebuild[7823:26676] [MT] IDETestOperationsObserverDebug: 0.000 sec, +0.000 sec -- start
+2026-12-17 04:05:57.691 xcodebuild[7823:26676] [MT] IDETestOperationsObserverDebug: 135.711 sec, +135.711 sec -- end
+
+Test session results, code coverage, and logs:
+	/Users/runner/work/pc-remote/pc-remote/ios/build-sim/Logs/Test/Test-PCRemote-2026.12.17_04-03-41-+0000.xcresult
+
+** TEST EXECUTE SUCCEEDED **
+
+Testing started

@@ -1,0 +1,13 @@
+
+
+Name          : Microsoft Hyper-V Video
+DriverVersion : 10.0.26100.1150
+
+
+
+--- d3d11va=gpu
+Device creation failed: -1313558101.
+Failed to set value 'd3d11va=gpu' for option 'init_hw_device': Unknown error occurred
+Error parsing global options: Unknown error occurred
+
+Exiting with exit code -1313558101

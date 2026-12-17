@@ -1,0 +1,21 @@
+04:00:48 screens: [{Index:0 Name:Main screen X:0 Y:0 W:1024 H:768 Primary:true Adapter:0 Output:0}]
+04:00:48 folders: [{Downloads C:\Users\runneradmin\Downloads} {Desktop C:\Users\runneradmin\Desktop} {Documents C:\Users\runneradmin\Documents} {Pictures C:\Users\runneradmin\Pictures} {Videos C:\Users\runneradmin\Videos}], downloads C:\Users\runneradmin\Downloads
+04:00:48 paired with Test phone
+04:00:48 Test phone connected
+04:00:48 ready: map[monitors:[map[h:768 index:0 name:Main screen primary:true w:1024]] name:CHECK t:ready]
+04:00:48 screen 0: NVIDIA doesn't work here: exit status 0xb1b4b1ab [D3D11VA @ 000001e1f64b2c00] Failed to create Direct3D device (887a0004) | Device creation failed: -1313558101. | Failed to set value 'd3d11va=gpu:0' for option 'init_hw_device': Unknown error occurred | Error parsing global options: Unknown error occurred
+04:00:48 screen 0: AMD doesn't work here: exit status 0xb1b4b1ab [D3D11VA @ 00000197b0a75580] Failed to create Direct3D device (887a0004) | Device creation failed: -1313558101. | Failed to set value 'd3d11va=gpu:0' for option 'init_hw_device': Unknown error occurred | Error parsing global options: Unknown error occurred
+04:00:48 screen 0: Intel doesn't work here: exit status 0xb1b4b1ab [D3D11VA @ 0000017cd6e80dc0] Failed to create Direct3D device (887a0004) | Device creation failed: -1313558101. | Failed to set value 'd3d11va=gpu:0' for option 'init_hw_device': Unknown error occurred | Error parsing global options: Unknown error occurred
+04:00:48 screen 0: Windows hardware doesn't work here: exit status 0xb1b4b1ab [D3D11VA @ 0000019f4442f0c0] Failed to create Direct3D device (887a0004) | Device creation failed: -1313558101. | Failed to set value 'd3d11va=gpu:0' for option 'init_hw_device': Unknown error occurred | Error parsing global options: Unknown error occurred
+04:00:48 screen 0: Windows hardware (plain) doesn't work here: exit status 0xb1b4b1ab [D3D11VA @ 000001b419a69c40] Failed to create Direct3D device (887a0004) | Device creation failed: -1313558101. | Failed to set value 'd3d11va=gpu:0' for option 'init_hw_device': Unknown error occurred | Error parsing global options: Unknown error occurred
+04:00:48 screen 0: Processor doesn't work here: exit status 0xb1b4b1ab [D3D11VA @ 000002268fb3d780] Failed to create Direct3D device (887a0004) | Device creation failed: -1313558101. | Failed to set value 'd3d11va=gpu:0' for option 'init_hw_device': Unknown error occurred | Error parsing global options: Unknown error occurred
+04:00:48 PASS mouse to [0 0]: wanted 0,0 got 0,0
+04:00:48 screen 0: using Processor (basic)
+04:00:48 PASS mouse to [0.25 0.75]: wanted 256,576 got 256,576
+04:00:48 video started after 131ms
+04:00:48 PASS mouse to [0.5 0.5]: wanted 512,384 got 512,384
+04:00:48 PASS mouse to [1 1]: wanted 1023,767 got 1023,767
+04:00:49 PASS nudge moved from 512,384 to 455,427
+04:00:52 PASS typed and saved in Notepad: "Hello from the phone: é ñ 😀\nline 2 wA7"
+04:00:52 video started after 141ms
+04:01:04 PASS video: 359 pictures, first after 471µs, notes []

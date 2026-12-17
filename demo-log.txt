@@ -1,0 +1,39 @@
+CODE 54698116
+paired with iPhone 16 Pro
+iPhone 16 Pro connected
+screen 0: using Demo
+video started after 301ms
+DID move 0.250 0.500
+DID button left true
+DID button left false
+DID move 0.751 0.500
+DID button right true
+DID button right false
+DID nudge 46 0
+DID nudge 54 0
+DID nudge 57 0
+DID nudge 61 0
+DID nudge 61 0
+DID nudge 61 0
+DID nudge 59 0
+DID nudge 55 0
+DID nudge 47 0
+DID nudge 39 0
+DID text "h"
+DID text "i"
+DID key ControlLeft true
+DID key KeyS true
+DID key KeyS false
+DID key ControlLeft false
+DID key Escape true
+DID key Escape false
+DID key ShiftLeft true
+DID key F5 true
+DID key F5 false
+DID key ShiftLeft false
+DID key KeyW true
+DID key KeyW false
+DID key Space true
+DID key Space false
+iPhone 16 Pro disconnected
+saved From my phone.bin (700000 bytes)
