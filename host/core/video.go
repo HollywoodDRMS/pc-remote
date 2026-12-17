@@ -111,6 +111,7 @@ func WindowsEncoders() []Encoder {
 		with("AMD", true, amf),
 		with("Intel", false, qsv),
 		with("Windows hardware", false, mf),
+		with("Windows hardware (plain)", false, []string{"-c:v", "h264_mf", "-hw_encoding", "1"}),
 		{"Processor", func(m Monitor, q Quality) []string { return append(dda(m, q, false), x264(q)...) }},
 		{"Processor (basic)", func(m Monitor, q Quality) []string { return append(gdi(m, q), x264(q)...) }},
 	}
@@ -167,7 +168,7 @@ func (r *Recorder) Pick(ctx context.Context, m Monitor) (Encoder, error) {
 			r.picked[m.Index] = i
 			return e, nil
 		}
-		r.logf("screen %d: %s doesn't work here: %v %s", m.Index, e.Name, err, lastLine(out))
+		r.logf("screen %d: %s doesn't work here: %v %s", m.Index, e.Name, err, oneLine(out))
 	}
 	return Encoder{}, errors.New("couldn't record this screen")
 }
@@ -177,6 +178,15 @@ func (r *Recorder) Forget() {
 	r.mu.Lock()
 	r.picked = nil
 	r.mu.Unlock()
+}
+
+// oneLine keeps everything ffmpeg said: the real reason is often the first line.
+func oneLine(b []byte) string {
+	s := strings.Join(strings.FieldsFunc(string(b), func(r rune) bool { return r == '\r' || r == '\n' }), " | ")
+	if len(s) > 1500 {
+		s = s[:1500]
+	}
+	return s
 }
 
 func lastLine(b []byte) string {

@@ -5,6 +5,7 @@ import (
 	"io"
 	"net"
 	"net/http/httptest"
+	"strings"
 	"testing"
 	"time"
 
@@ -74,6 +75,39 @@ func talk(t *testing.T, pc, phone *Tunnel) (mine bool) {
 		t.Fatalf("got %q %v", b, err)
 	}
 	return <-got
+}
+
+func TestExplain(t *testing.T) {
+	for in, want := range map[string]string{
+		"You are logged out. The last login error was: dial tcp: connectex: An attempt was made to access a socket in a way forbidden by its access permissions.": "blocking PC Remote",
+		"fetch control key: dial tcp: lookup controlplane.tailscale.com: no such host":                                                                            "can't find",
+		"": "can't reach",
+	} {
+		if got := explain([]string{in}); !strings.Contains(got, want) {
+			t.Errorf("%q -> %q", in, got)
+		}
+	}
+}
+
+// A tunnel that can't reach Tailscale has to say so, not wait in silence.
+func TestSaysWhenStuck(t *testing.T) {
+	controlURL = "http://127.0.0.1:1"
+	defer func() { controlURL = "" }()
+	x, err := Start(t.TempDir(), "pc", t.Logf)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for range 60 {
+		if s := x.State(); s.Phase == "problem" && s.Problem != "" {
+			t.Log(s.Problem)
+			x.Close()
+			time.Sleep(9 * time.Second) // let the checks finish writing to the log
+			return
+		}
+		time.Sleep(500 * time.Millisecond)
+	}
+	x.Close()
+	t.Fatalf("still says %+v", x.State())
 }
 
 func TestSameAccountGetsThrough(t *testing.T) {

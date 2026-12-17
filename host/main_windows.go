@@ -186,7 +186,7 @@ func setUp(dir string) (*app.App, *tunnel.Tunnel) {
 	}
 	a.OpenFolder = func() { win.OpenFolder(inbox) }
 
-	t, err := tunnel.Start(filepath.Join(dir, "tunnel"), "pc-remote-"+plain(name), func(string, ...any) {})
+	t, err := tunnel.Start(filepath.Join(dir, "tunnel"), "pc-remote-"+plain(name), log.Printf)
 	if err != nil {
 		a.Problem = fmt.Sprintf("The private link couldn't start (%v).", err)
 		return a, nil
