@@ -17,9 +17,12 @@ final class RemoteTests: XCTestCase {
 
     /// Taps where the key is. A plain tap() fails on keyboards with a bar above them.
     private func key(_ k: String) {
-        let b = app.keys[k]
-        XCTAssertTrue(b.waitForExistence(timeout: 10), "no \(k) key")
-        b.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
+        poke(app.keys[k], k)
+    }
+
+    private func poke(_ e: XCUIElement, _ what: String) {
+        XCTAssertTrue(e.waitForExistence(timeout: 10), "can't find \(what)")
+        e.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
     }
 
     private func log() -> String { (try? String(contentsOfFile: "/tmp/demo/log.txt", encoding: .utf8)) ?? "" }
@@ -59,7 +62,7 @@ final class RemoteTests: XCTestCase {
         XCTAssertTrue(app.buttons["Control my PC"].waitForExistence(timeout: 10))
         XCTAssertTrue(app.staticTexts["Ready"].waitForExistence(timeout: 10))
 
-        app.buttons["Control my PC"].tap()
+        poke(app.buttons["Control my PC"], "Control my PC")
         let pc = app.descendants(matching: .any)["pcScreen"].firstMatch
         XCTAssertTrue(pc.waitForExistence(timeout: 10))
         // The picture has to really arrive, not just the connection
@@ -68,7 +71,7 @@ final class RemoteTests: XCTestCase {
         shot("3-upright")
 
         // Touch: a tap lands where the finger was
-        app.buttons["Touch"].tap()
+        poke(app.buttons["Touch"], "Touch")
         pc.coordinate(withNormalizedOffset: CGVector(dx: 0.25, dy: 0.5)).tap()
         expect("DID move 0.25", "tap")
         expect("DID button left false", "tap")
@@ -76,32 +79,32 @@ final class RemoteTests: XCTestCase {
         expect("DID button right false", "hold for right-click")
 
         // Trackpad under the screen
-        app.buttons["Trackpad"].tap()
+        poke(app.buttons["Trackpad"], "Trackpad")
         let pad = app.descendants(matching: .any)["trackpad"].firstMatch
         pad.swipeRight()
         expect("DID nudge", "trackpad")
 
         // Keyboard with Ctrl
-        app.buttons["Keyboard"].tap()
+        poke(app.buttons["Keyboard"], "Keyboard")
         XCTAssertTrue(app.buttons["key-ControlLeft"].waitForExistence(timeout: 5))
         key("h"); key("i")
         expect("DID text \"h\"", "typing")
-        app.buttons["key-ControlLeft"].tap()
+        poke(app.buttons["key-ControlLeft"], "key-ControlLeft")
         shot("4-keyboard")
         key("s")
         expect("DID key ControlLeft true\nDID key KeyS true\nDID key KeyS false\nDID key ControlLeft false", "Ctrl S")
-        app.buttons["key-Escape"].tap()
+        poke(app.buttons["key-Escape"], "key-Escape")
         expect("DID key Escape true", "Esc")
-        app.buttons["Keyboard"].tap()
+        poke(app.buttons["Keyboard"], "Keyboard")
 
         XCUIDevice.shared.orientation = .landscapeLeft
         Thread.sleep(forTimeInterval: 1.5)
-        app.buttons["Touch"].tap()
+        poke(app.buttons["Touch"], "Touch")
         shot("5-sideways")
-        app.buttons["Shortcuts"].tap()
+        poke(app.buttons["Shortcuts"], "Shortcuts")
         shot("6-shortcuts")
-        app.buttons["Save"].tap()
-        app.buttons["Game"].tap()
+        poke(app.buttons["Save"], "Save")
+        poke(app.buttons["Game"], "Game")
         XCTAssertTrue(app.descendants(matching: .any)["pad-stick"].firstMatch.waitForExistence(timeout: 5))
         shot("7-game")
         let stick = app.descendants(matching: .any)["pad-stick"].firstMatch
@@ -109,22 +112,22 @@ final class RemoteTests: XCTestCase {
         mid.press(forDuration: 0.2, thenDragTo: stick.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.05)))
         expect("DID key KeyW true", "walk")
         expect("DID key KeyW false", "stop walking")
-        app.descendants(matching: .any)["pad-Jump"].firstMatch.tap()
+        poke(app.descendants(matching: .any)["pad-Jump"].firstMatch, "Jump")
         expect("DID key Space false", "jump")
-        app.buttons["Keyboard"].tap()
+        poke(app.buttons["Keyboard"], "Keyboard")
         Thread.sleep(forTimeInterval: 1)
         shot("8-sideways-keyboard")
-        app.buttons["Keyboard"].tap()
-        app.buttons["Disconnect"].tap()
+        poke(app.buttons["Keyboard"], "Keyboard")
+        poke(app.buttons["Disconnect"], "Disconnect")
 
         XCUIDevice.shared.orientation = .portrait
         XCTAssertTrue(app.buttons["Files"].waitForExistence(timeout: 5))
         Thread.sleep(forTimeInterval: 1)
         shot("9-home")
-        app.buttons["Files"].tap()
+        poke(app.buttons["Files"], "Files")
         XCTAssertTrue(app.staticTexts["notes.txt"].waitForExistence(timeout: 10))
         shot("10-files")
-        app.staticTexts["notes.txt"].tap()
+        poke(app.staticTexts["notes.txt"], "notes.txt")
         Thread.sleep(forTimeInterval: 2.5)
         shot("11-file-open")
     }
