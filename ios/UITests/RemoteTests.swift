@@ -6,13 +6,20 @@ final class RemoteTests: XCTestCase {
     private let shots = "/tmp/shots"
 
     override func setUp() {
-        continueAfterFailure = false
+        continueAfterFailure = true // each run is slow, so learn as much as possible
         try? FileManager.default.createDirectory(atPath: shots, withIntermediateDirectories: true)
     }
 
     private func shot(_ name: String) {
         Thread.sleep(forTimeInterval: 0.8)
         try? XCUIScreen.main.screenshot().pngRepresentation.write(to: URL(fileURLWithPath: "\(shots)/\(name).png"))
+    }
+
+    /// Taps where the key is. A plain tap() fails on keyboards with a bar above them.
+    private func key(_ k: String) {
+        let b = app.keys[k]
+        XCTAssertTrue(b.waitForExistence(timeout: 10), "no \(k) key")
+        b.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
     }
 
     private func log() -> String { (try? String(contentsOfFile: "/tmp/demo/log.txt", encoding: .utf8)) ?? "" }
@@ -55,7 +62,9 @@ final class RemoteTests: XCTestCase {
         app.buttons["Control my PC"].tap()
         let pc = app.descendants(matching: .any)["pcScreen"].firstMatch
         XCTAssertTrue(pc.waitForExistence(timeout: 10))
-        Thread.sleep(forTimeInterval: 3)
+        // The picture has to really arrive, not just the connection
+        let waiting = app.staticTexts["Connecting to DEMO-PC…"]
+        XCTAssertTrue(waiting.waitForNonExistence(timeout: 60), "the live picture never came")
         shot("3-upright")
 
         // Touch: a tap lands where the finger was
@@ -75,11 +84,11 @@ final class RemoteTests: XCTestCase {
         // Keyboard with Ctrl
         app.buttons["Keyboard"].tap()
         XCTAssertTrue(app.buttons["key-ControlLeft"].waitForExistence(timeout: 5))
-        app.keys["h"].tap(); app.keys["i"].tap()
+        key("h"); key("i")
         expect("DID text \"h\"", "typing")
         app.buttons["key-ControlLeft"].tap()
         shot("4-keyboard")
-        app.keys["s"].tap()
+        key("s")
         expect("DID key ControlLeft true\nDID key KeyS true\nDID key KeyS false\nDID key ControlLeft false", "Ctrl S")
         app.buttons["key-Escape"].tap()
         expect("DID key Escape true", "Esc")

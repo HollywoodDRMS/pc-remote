@@ -569,6 +569,9 @@ func (t *stream) loop(ctx context.Context, m Monitor, want Quality) {
 				return
 			}
 			pics++
+			if pics == 1 {
+				t.s.logf("video started after %v", time.Since(began).Round(time.Millisecond))
+			}
 			n, send, change := t.plan(p, now, want)
 			if change != 0 {
 				next.Kbps = change
