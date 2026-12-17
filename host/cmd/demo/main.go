@@ -8,6 +8,7 @@ import (
 	"net"
 	"os"
 	"os/exec"
+	"time"
 
 	"pcremote/host/core"
 )
@@ -47,10 +48,17 @@ func main() {
 	if err != nil {
 		panic(err)
 	}
-	_, code, _ := s.OpenPairing()
-	fmt.Println("CODE", code)
-	if err := os.WriteFile(*dir+"/code.txt", []byte(code), 0o600); err != nil {
-		panic(err)
-	}
+	go func() {
+		for len(st.Phones()) == 0 { // a fresh code whenever the last one runs out
+			if !s.PairingOpen() {
+				_, code, _ := s.OpenPairing()
+				fmt.Println("CODE", code)
+				if err := os.WriteFile(*dir+"/code.txt", []byte(code), 0o600); err != nil {
+					panic(err)
+				}
+			}
+			time.Sleep(100 * time.Millisecond)
+		}
+	}()
 	panic(s.Serve(l))
 }

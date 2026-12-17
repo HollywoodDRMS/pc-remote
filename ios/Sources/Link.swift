@@ -33,7 +33,7 @@ final class Link: ObservableObject {
         guard !started else { return }
         started = true
         if Self.demo {
-            state = State(phase: ProcessInfo.processInfo.environment["PCREMOTE_DEMO"] ?? "on", ip: "100.64.0.2", account: "you@github")
+            state = State(phase: ProcessInfo.processInfo.environment["PCREMOTE_DEMO"] ?? "on", signIn: "https://example.com", ip: "100.64.0.2", account: "you@github")
             return
         }
         Self.queue.async {

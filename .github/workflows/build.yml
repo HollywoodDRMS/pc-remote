@@ -74,6 +74,17 @@ jobs:
         run: Compress-Archive -Path "dist/PC Remote" -DestinationPath PC-Remote-Windows.zip
       - uses: actions/upload-artifact@v4
         with: { name: windows, path: PC-Remote-Windows.zip }
+      - name: What graphics does this machine have
+        continue-on-error: true
+        run: |
+          mkdir -p shots
+          ff="dist/PC Remote/ffmpeg.exe"
+          {
+            powershell -c "Get-CimInstance Win32_VideoController | Format-List Name,DriverVersion"
+            for d in d3d11va=gpu d3d11va=gpu:0 d3d11va=gpu:1; do
+              echo "--- $d"; "$ff" -hide_banner -v verbose -init_hw_device $d -f lavfi -i nullsrc -frames:v 1 -f null - 2>&1 | head -12
+            done
+          } | tee shots/graphics.txt
       - name: Use the real mouse, keyboard and screen
         shell: pwsh
         run: |
@@ -149,15 +160,15 @@ jobs:
           mkdir -p /tmp/demo/share/Projects /tmp/shots
           printf 'Copied from the demo PC.\n' > /tmp/demo/share/notes.txt
           cp tools/demo-screen.png /tmp/demo/share/
-          /tmp/demopc -picture tools/demo-screen.png -dir /tmp/demo -share /tmp/demo/share > /tmp/demo/log.txt 2>&1 &
-          sleep 2
           udid=$(xcrun simctl list devices available | grep -E "iPhone 1[6-9] Pro \(" | head -1 | grep -oE "[0-9A-F-]{36}")
           defaults write com.apple.iphonesimulator ConnectHardwareKeyboard -bool false
           xcrun simctl boot "$udid" && xcrun simctl bootstatus "$udid" -b >/dev/null
           cd ios
           set -o pipefail
           ok=0
-          xcodebuild test -project PCRemote.xcodeproj -scheme PCRemote -destination "id=$udid" -derivedDataPath build-sim \
+          xcodebuild build-for-testing -project PCRemote.xcodeproj -scheme PCRemote -destination "id=$udid" -derivedDataPath build-sim 2>&1 | grep -E "error|BUILD" | head -n 40
+          /tmp/demopc -picture ../tools/demo-screen.png -dir /tmp/demo -share /tmp/demo/share > /tmp/demo/log.txt 2>&1 &
+          xcodebuild test-without-building -project PCRemote.xcodeproj -scheme PCRemote -destination "id=$udid" -derivedDataPath build-sim \
             2>&1 | tee test.log | grep -E "error|Test (Case|Suite)|TEST|ld:|Undefined" | head -n 60 || ok=1
           cp /tmp/demo/log.txt /tmp/shots/demo-log.txt
           tail -n 150 test.log > /tmp/shots/test-log.txt
