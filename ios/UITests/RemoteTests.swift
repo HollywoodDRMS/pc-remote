@@ -103,7 +103,8 @@ final class RemoteTests: XCTestCase {
         shot("5-sideways")
         poke(app.buttons["Shortcuts"], "Shortcuts")
         shot("6-shortcuts")
-        poke(app.buttons["Save"], "Save")
+        poke(app.buttons["Stop (Shift F5)"], "Stop")
+        expect("DID key ShiftLeft true\nDID key F5 true\nDID key F5 false\nDID key ShiftLeft false", "shortcut")
         poke(app.buttons["Game"], "Game")
         XCTAssertTrue(app.descendants(matching: .any)["pad-stick"].firstMatch.waitForExistence(timeout: 5))
         shot("7-game")
@@ -117,7 +118,8 @@ final class RemoteTests: XCTestCase {
         poke(app.buttons["Keyboard"], "Keyboard")
         Thread.sleep(forTimeInterval: 1)
         shot("8-sideways-keyboard")
-        poke(app.buttons["Keyboard"], "Keyboard")
+        poke(app.buttons["hideKeyboard"], "Hide keyboard")
+        XCTAssertTrue(app.buttons["hideKeyboard"].waitForNonExistence(timeout: 10), "the keyboard didn't close")
         poke(app.buttons["Disconnect"], "Disconnect")
 
         XCUIDevice.shared.orientation = .portrait
@@ -128,7 +130,17 @@ final class RemoteTests: XCTestCase {
         XCTAssertTrue(app.staticTexts["notes.txt"].waitForExistence(timeout: 10))
         shot("10-files")
         poke(app.staticTexts["notes.txt"], "notes.txt")
-        Thread.sleep(forTimeInterval: 2.5)
+        let words = app.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS 'Copied from' OR value CONTAINS 'Copied from'")).firstMatch
+        let read = words.waitForExistence(timeout: 25)
         shot("11-file-open")
+        XCTAssertTrue(read, "the opened file looks empty")
+
+        app.terminate()
+        app.launchEnvironment["PCREMOTE_SEND"] = "1"
+        app.launch()
+        poke(app.buttons["Files"], "Files")
+        XCTAssertTrue(app.staticTexts["sent"].waitForExistence(timeout: 20), "the file never arrived")
+        shot("12-sent")
+        expect("saved From my phone.bin (700000 bytes)", "send a file")
     }
 }

@@ -9,6 +9,7 @@ final class KeyCatcher: UIView, UIKeyInput {
 
     override init(frame: CGRect) {
         super.init(frame: frame)
+        bar.hide = { [weak self] in _ = self?.resignFirstResponder() }
         bar.tap = { [weak self] k in
             guard let s = self?.session else { return }
             if KeyBar.sticky.contains(k) { s.arm(k) } else { s.press(k) }
@@ -59,6 +60,7 @@ final class KeyBar: UIInputView {
     ] + (1...12).map { ("F\($0)", "F\($0)", "F\($0)") }
 
     var tap: (String) -> Void = { _ in }
+    var hide: () -> Void = {}
     private var buttons: [String: UIButton] = [:]
 
     init() {
@@ -84,8 +86,19 @@ final class KeyBar: UIInputView {
             buttons[code] = b
             row.addArrangedSubview(b)
         }
+        // Always in reach: sideways, the keyboard covers the button that opened it.
+        let hide = UIButton(type: .system)
+        hide.setImage(UIImage(systemName: "keyboard.chevron.compact.down"), for: .normal)
+        hide.tintColor = UIColor(Theme.text)
+        hide.accessibilityLabel = "Hide keyboard"
+        hide.accessibilityIdentifier = "hideKeyboard"
+        hide.addAction(UIAction { [weak self] _ in self?.hide() }, for: .touchUpInside)
+        hide.translatesAutoresizingMaskIntoConstraints = false
+        addSubview(hide)
         NSLayoutConstraint.activate([
-            scroll.leadingAnchor.constraint(equalTo: safeAreaLayoutGuide.leadingAnchor), scroll.trailingAnchor.constraint(equalTo: safeAreaLayoutGuide.trailingAnchor),
+            hide.trailingAnchor.constraint(equalTo: safeAreaLayoutGuide.trailingAnchor), hide.topAnchor.constraint(equalTo: topAnchor),
+            hide.bottomAnchor.constraint(equalTo: bottomAnchor), hide.widthAnchor.constraint(equalToConstant: 54),
+            scroll.leadingAnchor.constraint(equalTo: safeAreaLayoutGuide.leadingAnchor), scroll.trailingAnchor.constraint(equalTo: hide.leadingAnchor),
             scroll.topAnchor.constraint(equalTo: topAnchor), scroll.bottomAnchor.constraint(equalTo: bottomAnchor),
             row.leadingAnchor.constraint(equalTo: scroll.contentLayoutGuide.leadingAnchor, constant: 8),
             row.trailingAnchor.constraint(equalTo: scroll.contentLayoutGuide.trailingAnchor, constant: -8),

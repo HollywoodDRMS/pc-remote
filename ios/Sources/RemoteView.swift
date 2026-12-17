@@ -62,7 +62,7 @@ struct RemoteView: View {
             layout {
                 ZStack {
                     ScreenSurface(session: session, direct: mode == .touch, speed: padSpeed, keyboard: wide ? keyboard : 0)
-                    if mode == .game && wide { GamePad(session: session) }
+                    if mode == .game && wide && keyboard == 0 { GamePad(session: session) }
                     overlay
                 }
                 .frame(height: wide ? nil : min(g.size.width * session.videoSize.height / session.videoSize.width, g.size.height * 0.5))
@@ -138,9 +138,11 @@ struct RemoteView: View {
             Spacer(minLength: 0)
             icon("keyboard", "Keyboard", lit: typing) { typing.toggle() }
             Menu { shortcuts } label: { label("command") }
+                .menuOrder(.fixed)
                 .accessibilityLabel("Shortcuts")
                 .accessibilityIdentifier("Shortcuts")
             Menu { options } label: { label("slider.horizontal.3") }
+                .menuOrder(.fixed)
                 .accessibilityLabel("Options")
                 .accessibilityIdentifier("Options")
         }

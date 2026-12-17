@@ -259,6 +259,16 @@ struct FilesView: View {
         }
         .task(id: "\(place)/\(path.joined(separator: "/"))") { await mover.open(place, path) }
         .onChange(of: place) { path = [] }
+        #if DEBUG
+        .task {
+            // For the test: the photo and file pickers belong to iOS, which a robot can't reliably use.
+            guard Link.demo, ProcessInfo.processInfo.environment["PCREMOTE_SEND"] != nil else { return }
+            let u = FileManager.default.temporaryDirectory.appendingPathComponent("From my phone.bin")
+            try? Data((0..<700_000).map { UInt8(truncatingIfNeeded: $0) }).write(to: u)
+            await mover.send([u])
+            await mover.refresh(place, path)
+        }
+        #endif
         .photosPicker(isPresented: $pickPhotos, selection: $photos, maxSelectionCount: 50, matching: .any(of: [.images, .videos]), preferredItemEncoding: .current)
         .onChange(of: photos) { _, picked in
             guard !picked.isEmpty else { return }
